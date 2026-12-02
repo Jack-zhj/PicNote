@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">BQ便签</string>
+    <string name="my_notes">我的便签</string>
+    <string name="recent">最近</string>
+    <string name="hint_search">搜索标题或内容…</string>
+    <string name="action_search">搜索</string>
+    <string name="action_more">更多</string>
+    <string name="view_list">列表视图</string>
+    <string name="view_detail">详情视图</string>
+    <string name="sort_edit_time">编辑时间</string>
+    <string name="sort_file_name">文件名称</string>
+    <string name="filter_all">全部便签</string>
+    <string name="filter_with_images">仅看带图</string>
+    <string name="new_note">新建便签</string>
+    <string name="edit_note">编辑便签</string>
+    <string name="hint_title">标题</string>
+    <string name="hint_content">写点什么…</string>
+    <string name="add_image">添加图片</string>
+    <string name="take_photo">拍照</string>
+    <string name="choose_from_gallery">从相册选择</string>
+    <string name="save">保存</string>
+    <string name="delete">删除</string>
+    <string name="empty_hint">还没有便签，点右下角 “+” 写一条吧</string>
+    <string name="confirm_delete_note">确定删除这条便签吗？</string>
+    <string name="note_deleted">便签已删除</string>
+    <string name="note_saved">便签已保存</string>
+    <string name="save_failed">保存失败：%1$s</string>
+    <string name="image_added">已添加 %1$d 张图片</string>
+    <string name="permission_camera_denied">需要相机权限才能拍照</string>
+    <string name="no_images">未选择图片</string>
+    <string name="preview">图片预览</string>
+    <string name="close">关闭</string>
+</resources>
