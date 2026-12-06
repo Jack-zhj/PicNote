@@ -32,6 +32,11 @@ class MainActivity : AppCompatActivity() {
             if (result.resultCode == RESULT_OK) loadNotes()
         }
 
+    private val trashLauncher: ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) loadNotes()
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -41,6 +46,8 @@ class MainActivity : AppCompatActivity() {
         supportActionBar?.title = getString(R.string.my_notes)
 
         database = NoteDatabase(this)
+        purgeExpired()
+
         adapter = NoteAdapter(
             notes = notes,
             context = this,
@@ -53,7 +60,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
-        binding.fab.setOnClickListener { openEditor(0L) }
+        binding.fab.setOnClickListener { startNewNote() }
         binding.searchInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -82,6 +89,10 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.action_sort -> {
                 showSortPopup()
+                true
+            }
+            R.id.action_trash -> {
+                trashLauncher.launch(Intent(this, TrashActivity::class.java))
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -147,9 +158,33 @@ class MainActivity : AppCompatActivity() {
         popup.show()
     }
 
-    private fun openEditor(noteId: Long) {
+    /** 新建便签前检查草稿，避免用户丢失未提交的内容。 */
+    private fun startNewNote() {
+        val draft = database.getDraft()
+        if (draft == null || draft.isEmpty) {
+            openEditor(0L, loadDraft = false)
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.draft_found_title)
+            .setMessage(R.string.draft_found_message)
+            .setPositiveButton(R.string.draft_load) { _, _ ->
+                openEditor(0L, loadDraft = true)
+            }
+            .setNegativeButton(R.string.draft_discard) { _, _ ->
+                ImageStorage.deleteAll(this, draft.ownedImages)
+                database.clearDraft()
+                Toast.makeText(this, R.string.draft_discarded, Toast.LENGTH_SHORT).show()
+                openEditor(0L, loadDraft = false)
+            }
+            .setNeutralButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun openEditor(noteId: Long, loadDraft: Boolean = false) {
         val intent = Intent(this, EditNoteActivity::class.java)
             .putExtra(EXTRA_NOTE_ID, noteId)
+            .putExtra(EXTRA_LOAD_DRAFT, loadDraft)
         editLauncher.launch(intent)
     }
 
@@ -172,15 +207,27 @@ class MainActivity : AppCompatActivity() {
             .setMessage(R.string.confirm_delete_note)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
-                val imageNames = database.delete(note.id)
-                ImageStorage.deleteAll(this, imageNames)
+                database.moveToTrash(note.id)
                 loadNotes()
                 Toast.makeText(this, R.string.note_deleted, Toast.LENGTH_SHORT).show()
             }
             .show()
     }
 
+    private fun purgeExpired() {
+        val images = database.purgeExpired(NoteDatabase.trashRetentionMillis())
+        if (images.isNotEmpty()) {
+            ImageStorage.deleteAll(this, images)
+            Toast.makeText(
+                this,
+                getString(R.string.trash_auto_cleaned, images.size),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     companion object {
         const val EXTRA_NOTE_ID = "extra_note_id"
+        const val EXTRA_LOAD_DRAFT = "extra_load_draft"
     }
 }

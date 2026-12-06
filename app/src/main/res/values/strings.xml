@@ -22,7 +22,7 @@
     <string name="delete">删除</string>
     <string name="empty_hint">还没有便签，点右下角 “+” 写一条吧</string>
     <string name="confirm_delete_note">确定删除这条便签吗？</string>
-    <string name="note_deleted">便签已删除</string>
+    <string name="note_deleted">便签已移到回收站</string>
     <string name="note_saved">便签已保存</string>
     <string name="save_failed">保存失败：%1$s</string>
     <string name="image_added">已添加 %1$d 张图片</string>
@@ -30,4 +30,25 @@
     <string name="no_images">未选择图片</string>
     <string name="preview">图片预览</string>
     <string name="close">关闭</string>
+
+    <string name="trash">回收站</string>
+    <string name="action_trash">回收站</string>
+    <string name="trash_hint">删除超过 %1$d 天将自动清理</string>
+    <string name="empty_trash_hint">回收站是空的</string>
+    <string name="empty_trash">一键清空回收站</string>
+    <string name="confirm_empty_trash">确定清空回收站吗？此操作不可恢复。</string>
+    <string name="trash_cleared">回收站已清空</string>
+    <string name="restore">还原</string>
+    <string name="confirm_restore">确定还原这条便签吗？</string>
+    <string name="note_restored">便签已还原</string>
+    <string name="confirm_permanent_delete">确定永久删除这条便签吗？此操作不可恢复。</string>
+    <string name="note_permanently_deleted">便签已永久删除</string>
+    <string name="deleted_at">删除于 %1$s</string>
+    <string name="trash_auto_cleaned">已自动清理过期便签（%1$d 张图片）</string>
+
+    <string name="draft_found_title">发现未完成的草稿</string>
+    <string name="draft_found_message">是否载入草稿继续编辑？</string>
+    <string name="draft_load">载入草稿</string>
+    <string name="draft_discard">放弃草稿</string>
+    <string name="draft_discarded">草稿已放弃</string>
 </resources>

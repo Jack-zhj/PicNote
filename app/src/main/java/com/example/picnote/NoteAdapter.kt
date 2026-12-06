@@ -20,6 +20,7 @@ class NoteAdapter(
 
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
     private var detailMode = false
+    private var useDeletedDate = false
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NoteViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -40,7 +41,14 @@ class NoteAdapter(
             holder.content.visibility = View.GONE
         }
 
-        holder.date.text = dateFormat.format(Date(note.updatedAt))
+        holder.date.text = if (useDeletedDate && note.deletedAt > 0) {
+            context.getString(
+                R.string.deleted_at,
+                dateFormat.format(Date(note.deletedAt))
+            )
+        } else {
+            dateFormat.format(Date(note.updatedAt))
+        }
 
         if (note.images.isEmpty()) {
             holder.thumb.visibility = View.GONE
@@ -59,6 +67,13 @@ class NoteAdapter(
     fun setDetailMode(enabled: Boolean) {
         if (detailMode != enabled) {
             detailMode = enabled
+            notifyDataSetChanged()
+        }
+    }
+
+    fun setUseDeletedDate(enabled: Boolean) {
+        if (useDeletedDate != enabled) {
+            useDeletedDate = enabled
             notifyDataSetChanged()
         }
     }

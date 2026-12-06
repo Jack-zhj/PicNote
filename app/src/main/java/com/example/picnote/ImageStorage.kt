@@ -34,6 +34,19 @@ object ImageStorage {
 
     fun newImageFile(context: Context): File = File(imagesDir(context), "IMG_${stamp()}.jpg")
 
+    /** 复制图片为新文件，用于从草稿恢复时避免与原便签共用同一文件。 */
+    fun duplicate(context: Context, name: String): String? {
+        val source = fileOf(context, name)
+        if (!source.exists()) return null
+        val target = newImageFile(context)
+        return try {
+            source.copyTo(target, overwrite = true)
+            target.name
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     fun newCameraFile(context: Context): File = File(cameraDir(context), "CAM_${stamp()}.jpg")
 
     fun uriForFile(context: Context, file: File): Uri =
